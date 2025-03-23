@@ -5,48 +5,55 @@ import "../src/interfaces/OGHistorical.sol";
 import "../lib/TensorLib.sol";
 
 contract HistoricalInference {
+    function queryCandlesPrice(string memory _base, string memory _quote, uint32 _total_candles) public{
+            CandleType[] memory candles = new CandleType[](4);
+            candles[0]=CandleType.Open;
+            candles[1]=CandleType.High;
+            candles[2]=CandleType.Close;
+            candles[3]=CandleType.Low;
 
-    // Query Historical Candles
-    function queryHistoricalCandles(
-        string memory base,
-        string memory quote,
-        uint32 totalCandles,
-        uint32 candleDurationInMins,
-        CandleOrder order,
-        CandleType[] memory candleTypes
-    ) external returns (TensorLib.Number[] memory) {
-        HistoricalInputQuery memory input = HistoricalInputQuery({
-            base: base,
-            quote: quote,
-            total_candles: totalCandles,
-            candle_duration_in_mins: candleDurationInMins,
-            order: order,
-            candle_types: candleTypes
-        });
+            HistoricalInputQuery memory input = HistoricalInputQuery({
+                base: _base,
+                quote: _quote,
+                total_candles: _total_candles,
+                order: CandleOrder.Ascending, // Choose Ascending or descending timestamps for candles
+                candle_types: candles
+            });
 
-        return OG_HISTORICAL_CONTRACT.queryHistoricalCandles(input);
-    }
+            TensorLib.Number[] memory temp_results = OG_HISTORICAL_CONTRACT.queryHistoricalCandles(input);
+            delete results;
 
-    // Run Inference on Price Feed
-    function runInferenceOnPriceFeed(
-        string memory modelId,
-        string memory inputName,
-        string memory base,
-        string memory quote,
-        uint32 totalCandles,
-        uint32 candleDurationInMins,
-        CandleOrder order,
-        CandleType[] memory candleTypes
-    ) external returns (ModelOutput memory) {
-        HistoricalInputQuery memory input = HistoricalInputQuery({
-            base: base,
-            quote: quote,
-            total_candles: totalCandles,
-            candle_duration_in_mins: candleDurationInMins,
-            order: order,
-            candle_types: candleTypes
-        });
+            for(uint256 i =0 ; i < temp_results.length; i++){
+                results.push(temp_results[i]);
+            }
+        }
 
-        return OG_HISTORICAL_CONTRACT.runInferenceOnPriceFeed(modelId, inputName, input);
-    }
+        function getPrediction(string memory _base, string memory _quote, uint32 _total_candles) public{
+            CandleType[] memory candles = new CandleType[](4);
+            candles[0]=CandleType.Open;
+            candles[1]=CandleType.High;
+            candles[2]=CandleType.Close;
+            candles[3]=CandleType.Low;
+
+            HistoricalInputQuery memory input = HistoricalInputQuery({
+                base: _base,
+                quote: _quote,
+                total_candles: _total_candles,
+                order: CandleOrder.Ascending, // Choose Ascending or descending timestamps for candles
+                candle_types: candles
+            });
+
+            // execute inference
+            ModelOutput memory output = OG_HISTORICAL_CONTRACT.runHistoricalInference(
+                "QmcLzTJ6yWF5wgW2CAkhNyJ5Tj2sb7YxkeXVVxo3WNW315",
+                "open_high_low_close",
+                input_query);
+
+            // handle result
+            if (output.is_simulation_result == false) {
+                resultNumber = output.numbers[0].values[0];
+            } else {
+                resultNumber = TensorLib.Number(0, 0);
+            }
+        }
 } 
