@@ -171,8 +171,8 @@ The OpenGradient Network is an EVM chain compatible with most existing EVM frame
 
 ## Learn More
 
-- [**Model Hub**](hub.opengradient.ai): Browse available models
-- [**Docs**](docs.opengradient.ai): Official docs
+- [**Model Hub**](https://hub.opengradient.ai): Browse available models
+- [**Docs**](https://docs.opengradient.ai): Official docs
 
 ## Contributing
 
